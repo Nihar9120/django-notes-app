@@ -33,7 +33,9 @@ services:
       - notes-app-nw
 
   django_app:
-    image: nihar9120/django-notes-app:latest
+    build:
+     context: .
+    image: django_apps
     container_name: "django_cont"
     ports:
       - "8000:8000"
