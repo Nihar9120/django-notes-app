@@ -1,28 +1,40 @@
-pipeline {
-    agent any
+
+pipeline{
+    agent{
+        label 'preeti'
+    }
     stages{
-        stage("Clone Code"){
+        stage("Clone"){
             steps{
-                git url: "https://github.com/LondheShubham153/django-notes-app.git", branch: "main"
-            }
-        }
-        stage("Build and Test"){
-            steps{
-                sh "docker build . -t note-app-test-new"
-            }
-        }
-        stage("Push to Docker Hub"){
-            steps{
-                withCredentials([usernamePassword(credentialsId:"dockerHub",passwordVariable:"dockerHubPass",usernameVariable:"dockerHubUser")]){
-                sh "docker tag note-app-test-new ${env.dockerHubUser}/note-app-test-new:latest"
-                sh "docker login -u ${env.dockerHubUser} -p ${env.dockerHubPass}"
-                sh "docker push ${env.dockerHubUser}/note-app-test-new:latest"
+                scripts{
+                    echo "This is cloning the code"
+                    code_checkout("https://github.com/Nihar9120/django-notes-app.git", "dev")
+                    echo "Code Cloning successfully"
                 }
             }
         }
-        stage("Deploy"){
+        stage("Build"){
             steps{
-                sh "docker-compose down && docker-compose up -d"
+                scripts{
+                    echo "Building the docker image"
+                    docker_build("django-notes-app","latest","nihar9120")
+                    echo "successfully created image"
+                }
+            }
+        }
+        stage("Push docker img"){
+            steps{
+                scripts{
+                    docker_push("nihar9120","django-notes-app","latest")
+                }
+              }
+            }
+        }
+        stage("Deployment"){
+            steps{
+                scripts{
+                    docker_compose()
+                }
             }
         }
     }
