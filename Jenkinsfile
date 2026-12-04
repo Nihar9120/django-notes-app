@@ -6,7 +6,7 @@ pipeline{
     stages{
         stage("Clone"){
             steps{
-                scripts{
+                script{
                     echo "This is cloning the code"
                     code_checkout("https://github.com/Nihar9120/django-notes-app.git", "dev")
                     echo "Code Cloning successfully"
@@ -15,7 +15,7 @@ pipeline{
         }
         stage("Build"){
             steps{
-                scripts{
+                script{
                     echo "Building the docker image"
                     docker_build("django-notes-app","latest","nihar9120")
                     echo "successfully created image"
@@ -24,7 +24,7 @@ pipeline{
         }
         stage("Push docker img"){
             steps{
-                scripts{
+                script{
                     docker_push("nihar9120","django-notes-app","latest")
                 }
               }
@@ -32,7 +32,7 @@ pipeline{
         }
         stage("Deployment"){
             steps{
-                scripts{
+                script{
                     docker_compose()
                 }
             }
